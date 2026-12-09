@@ -186,6 +186,13 @@ html.fecha-navidad .nav-logo .nav-logo-img { margin-top:58px; margin-bottom:44px
 html.fecha-navidad .hero-content { padding-top:330px !important; }
 @media (max-width:900px) { html.fecha-navidad .hero-content { padding-top:215px !important; } .hero-content { padding-top:150px !important; } }
 @media (max-width:900px) { .nav-logo .nav-logo-img { height:58px; margin-bottom:4px; } html.fecha-navidad .nav-logo .nav-logo-img { margin-top:28px; margin-bottom:24px; } }
+/* Al bajar: barra angosta, logo chico al lado del nombre */
+.nav-logo, .nav-logo .nav-logo-img, .nav-logo span:not(.corona-logo) { transition:all .4s var(--ease); }
+nav.scrolled .nav-logo { flex-direction:row; text-align:left; font-size:1.15rem; }
+nav.scrolled .nav-logo .nav-logo-img { height:44px; margin:0 12px 0 0 !important; }
+nav.scrolled .nav-logo span:not(.corona-logo) { display:none; }
+html.fecha-navidad nav.scrolled .nav-logo .nav-logo-img { margin:12px 26px 12px 14px !important; }
+@media (max-width:900px) { nav.scrolled .nav-logo .nav-logo-img { height:34px; } html.fecha-navidad nav.scrolled .nav-logo .nav-logo-img { margin:10px 22px 10px 12px !important; } }
 .nav-links { display:flex; gap:26px; list-style:none; align-items:center; }
 .nav-links a { white-space:nowrap; }
 .nav-links a { color:rgba(255,255,255,.8); font-size:.78rem; letter-spacing:2px; text-transform:uppercase; transition:color .3s; }
@@ -2290,7 +2297,7 @@ function toggleFaq(btn) {
         var w=lg.offsetHeight*2.05; c.style.width=w+'px'; c.style.height=(w*1.075)+'px';
         c.style.left=(lg.offsetLeft+lg.offsetWidth/2-w/2)+'px'; c.style.top=(lg.offsetTop+lg.offsetHeight/2-w*0.575)+'px';
       }
-      if(lg){ if(lg.complete) ponerCorona(); lg.addEventListener('load',ponerCorona); window.addEventListener('resize',ponerCorona); window.addEventListener('scroll',ponerCorona,{passive:true}); }
+      if(lg){ if(lg.complete) ponerCorona(); lg.addEventListener('load',ponerCorona); lg.addEventListener('transitionend',ponerCorona); window.addEventListener('scroll',function(){ var n=0, iv=setInterval(function(){ ponerCorona(); if(++n>12) clearInterval(iv); },40); },{passive:true}); window.addEventListener('resize',ponerCorona); window.addEventListener('scroll',ponerCorona,{passive:true}); }
       /* adornos colgando sobre la foto del inicio */
       var hv=document.querySelector('.hero-visual');
       if(hv){
