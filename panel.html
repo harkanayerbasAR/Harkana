@@ -51,6 +51,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .size{border-top:1px solid var(--line);padding-top:8px;min-width:0}
 summary{font-weight:700;cursor:pointer}
 .prod{gap:12px}
+.costos{gap:6px;padding:12px 14px}
+.ct-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ct-top b{font-size:1rem}.ct-top span{font-weight:700;font-variant-numeric:tabular-nums}
+.ct-sub{color:var(--muted);font-size:.85rem}
+.ct-grid{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;font-size:.9rem;font-variant-numeric:tabular-nums;align-items:baseline}
+.ct-grid .h{color:var(--muted);font-size:.75rem}
+.ct-grid .r{text-align:right}
+.ct-grid .bajo{color:var(--danger);font-weight:700}
 .prodtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .prodtxt{min-width:0;display:flex;flex-direction:column;gap:2px}
 .prodlbl{font-weight:700}
@@ -235,6 +243,11 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
       </button>
     </div>
     <div class="sizes" id="sizes"></div>
+    <div class="card costos" id="costBox" hidden>
+      <div class="ct-top"><b>Costos</b><span id="ctKg"></span></div>
+      <div class="ct-sub" id="ctCompra"></div>
+      <div class="ct-grid" id="ctGrid"></div>
+    </div>
     <div class="card prod" id="prodBox">
       <div class="prodtop">
         <div class="prodtxt">
@@ -290,6 +303,9 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
     <details class="card" id="stockForm">
       <summary>Cargar compra de yerba o ajuste de stock</summary>
       <div class="field"><label for="skg">Kilos</label><input type="text" id="skg" inputmode="decimal" placeholder="Ej.: 500 (compra) o -12 (ajuste)"></div>
+      <div class="field"><label for="sprecio">Precio de la yerba por kg ($) · solo si es compra</label><input type="text" id="sprecio" inputmode="numeric" placeholder="Ej.: 3250"></div>
+      <div class="field"><label for="sflete">Flete total de esta compra ($)</label><input type="text" id="sflete" inputmode="numeric" placeholder="Ej.: 130000 · 0 si no pagaste"></div>
+      <div class="field"><label for="sprov">Proveedor</label><input type="text" id="sprov" maxlength="40" value="Misiones"></div>
       <div class="field"><label for="snota">Nota (opcional)</label><input type="text" id="snota" maxlength="120" placeholder="Ej.: compra a Misiones, octubre"></div>
       <button class="primary" id="sguardar" type="button">Guardar</button>
       <div class="msg" id="smsg" role="status"></div>
@@ -366,7 +382,7 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
 
   /* Celular argentino a 10 dígitos (igual que en el código de la planilla), para armar el link de WhatsApp. */
   function celWa(v){
-    var s=String(v||"").replace(/\D/g,"");
+    var s=String(v||"").split(/[\/;,]|\sy\s/)[0].replace(/\D/g,"");
     if(s.indexOf("00")===0) s=s.slice(2);
     if(s.length>10&&s.indexOf("54")===0) s=s.slice(2);
     if(s.length>10&&s.charAt(0)==="9") s=s.slice(1);
@@ -741,6 +757,19 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
         M.appendChild(r);
       });
     }
+    var ct=d.costos; $("costBox").hidden=!(admin&&ct);
+    if(admin&&ct){
+      $("ctKg").textContent="$"+ct.kg.toLocaleString("es-AR")+" / kg";
+      $("ctCompra").textContent="Última compra: "+ct.compra+" · margen = lo que te queda del precio";
+      var G=$("ctGrid"); G.textContent="";
+      ["","Te cuesta","% público","% comercio"].forEach(function(h,i){G.appendChild(el("span","h"+(i?" r":""),h));});
+      ct.filas.forEach(function(f){
+        G.appendChild(el("span",null,f.nombre));
+        G.appendChild(el("span","r","$"+f.costo.toLocaleString("es-AR")));
+        G.appendChild(el("span","r"+(f.mPub<30?" bajo":""),f.mPub+"%"));
+        G.appendChild(el("span","r"+(f.mCom<30?" bajo":""),f.mCom+"%"));
+      });
+    }
     var k=d.stock||{};
     if(k.cargado){
       $("stk").textContent=num(k.restante);
@@ -962,8 +991,8 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
     var kg=parseFloat($("skg").value.replace(",","."));
     if(!kg){$("smsg").textContent="Escribí los kilos. Con signo menos para descontar.";return;}
     $("sguardar").disabled=true; $("smsg").textContent="Guardando…";
-    api({accion:"stock",kg:kg,nota:$("snota").value}).then(function(d){
-      if(!d||!d.ok) throw new Error(); $("skg").value=""; $("snota").value=""; $("smsg").textContent=""; pintar(d);
+    api({accion:"stock",kg:kg,nota:$("snota").value,precio:$("sprecio").value,flete:$("sflete").value,proveedor:$("sprov").value}).then(function(d){
+      if(!d||!d.ok) throw new Error(); $("skg").value=""; $("snota").value=""; $("sprecio").value=""; $("sflete").value=""; $("sprov").value="Misiones"; $("smsg").textContent=""; pintar(d);
     }).catch(function(){ $("smsg").textContent="No se pudo guardar. Probá de nuevo."; })
       .then(function(){ $("sguardar").disabled=false; });
   };
