@@ -482,8 +482,8 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
     var k=celWa(p.telefono); $("rWa").href="https://wa.me/"+(k?"549"+k:"")+"?text="+encodeURIComponent(msj);
   }
   /* Comercios que necesitan el sticker de código de barras (se reconoce por el nombre, sin importar mayúsculas ni tildes). */
-  var COD_SI=["salvador","ingles","pichon","amari","renacer","leo sisi","kwik","kiwi","milton","nadia vargas","alemi","nacho","bluestore","blue store"];
-  var COD_DUDA=["super mari","minisuper mari","eula","mariela arce"];
+  var COD_SI=["super mari","minisuper mari","salvador","ingles","pichon","amari","renacer","leo sisi","kwik","kiwi","milton","nadia vargas","alemi","nacho","bluestore","blue store"];
+  var COD_DUDA=["eula","mariela arce"];
   function codBarras(nombre){
     var n=String(nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
     if(COD_SI.some(function(k){return n.indexOf(k)>=0;})) return "si";
