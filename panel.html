@@ -52,6 +52,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 summary{font-weight:700;cursor:pointer}
 .prod{gap:12px}
 .costos{gap:6px;padding:12px 14px}
+.ct-grid.dp{grid-template-columns:1.6fr .7fr .8fr .9fr 1.2fr;font-size:.8rem}
 .ct-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .ct-top b{font-size:1rem}.ct-top span{font-weight:700;font-variant-numeric:tabular-nums}
 .ct-sub{color:var(--muted);font-size:.85rem}
@@ -248,6 +249,11 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
       <div class="ct-sub" id="ctCompra"></div>
       <div class="ct-grid" id="ctGrid"></div>
     </div>
+    <div class="card costos" id="dpBox" hidden>
+      <div class="ct-top"><b>¿Cuánto tardan en pagar?</b><span id="dpSub"></span></div>
+      <div class="ct-sub">Días entre la entrega y el cobro completo. "En el día" = pagó al entregar.</div>
+      <div class="ct-grid dp" id="dpGrid"></div>
+    </div>
     <div class="card prod" id="prodBox">
       <div class="prodtop">
         <div class="prodtxt">
@@ -440,7 +446,7 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
     if(conD&&bruto>r.total) ah.textContent="Ahorro por descuento: "+plata(bruto-r.total);
     if(r.falta&&!copia) B.appendChild(el("div","r-falta","Falta el precio de algún tamaño: el total puede estar incompleto."));
     var f=el("div","r-firma"); f.appendChild(el("div",null,"Recibí conforme · Firma")); f.appendChild(el("div",null,"Aclaración")); B.appendChild(f);
-    var pie=el("div","r-pie"); pie.appendChild(el("span",null,"Harkana · Alejandro Roca, Córdoba · www.harkana.com.ar · Alias: Harkana")); pie.appendChild(el("span",null,"Documento no válido como factura")); B.appendChild(pie);
+    var pie=el("div","r-pie"); pie.appendChild(el("span",null,"Harkana · Alejandro Roca, Córdoba · www.harkana.com.ar · Alias: Harkana")); pie.appendChild(el("span",null,"Documento no válido como factura"+(pago7(r.comercio)?" · Pago a 7 días de la fecha del remito":""))); B.appendChild(pie);
     return R;
   }
   /* Valores actuales de los casilleros (precio y descuento por presentación). */
@@ -484,6 +490,9 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
   /* Comercios que necesitan el sticker de código de barras (se reconoce por el nombre, sin importar mayúsculas ni tildes). */
   var COD_SI=["super mari","minisuper mari","salvador","ingles","pichon","amari","renacer","leo sisi","kwik","kiwi","milton","nadia vargas","alemi","nacho","bluestore","blue store"];
   var COD_DUDA=["eula","mariela arce"];
+  /* Comercios con pago a 7 días: se aclara en el pie del remito. */
+  var PAGO_7=["super mari","minisuper mari","bluestore","blue store"];
+  function pago7(nombre){ var n=String(nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "); return PAGO_7.some(function(k){return n.indexOf(k)>=0;}); }
   function codBarras(nombre){
     var n=String(nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
     if(COD_SI.some(function(k){return n.indexOf(k)>=0;})) return "si";
@@ -768,6 +777,19 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
         G.appendChild(el("span","r","$"+f.costo.toLocaleString("es-AR")));
         G.appendChild(el("span","r"+(f.mPub<30?" bajo":""),f.mPub+"%"));
         G.appendChild(el("span","r"+(f.mCom<30?" bajo":""),f.mCom+"%"));
+      });
+    }
+    var dp=d.diasPago; $("dpBox").hidden=!(admin&&dp&&dp.length);
+    if(admin&&dp&&dp.length){
+      $("dpSub").textContent=dp.length+" comercios";
+      var DG=$("dpGrid"); DG.textContent="";
+      ["Comercio","Pedidos","En el día","Promedio","Ahora"].forEach(function(h,i){DG.appendChild(el("span","h"+(i?" r":""),h));});
+      dp.forEach(function(x){
+        DG.appendChild(el("span",null,x.comercio));
+        DG.appendChild(el("span","r",String(x.n)));
+        DG.appendChild(el("span","r",x.n?Math.round(x.enDia*100/x.n)+"%":"—"));
+        DG.appendChild(el("span","r"+(x.prom>10?" bajo":""),x.n?(x.prom===0?"en el día":x.prom+" d"):"—"));
+        DG.appendChild(el("span","r"+(x.debeDias>10?" bajo":""),x.debeDias>=0?"debe hace "+x.debeDias+" d":"al día"));
       });
     }
     var k=d.stock||{};
