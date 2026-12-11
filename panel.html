@@ -54,6 +54,12 @@ summary{font-weight:700;cursor:pointer}
 .costos{gap:6px;padding:12px 14px}
 .ct-grid.dp{grid-template-columns:1.6fr .7fr .8fr .9fr 1.2fr;font-size:.8rem}
 .ct-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+details.costos{display:block}
+details.costos>summary{cursor:pointer;list-style:none}
+details.costos>summary::-webkit-details-marker{display:none}
+details.costos>summary b::before{content:"▸ ";color:var(--muted)}
+details.costos[open]>summary b::before{content:"▾ "}
+.ct-in{display:grid;gap:6px;margin-top:8px}
 .ct-top b{font-size:1rem}.ct-top span{font-weight:700;font-variant-numeric:tabular-nums}
 .ct-sub{color:var(--muted);font-size:.85rem}
 .ct-grid{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;font-size:.9rem;font-variant-numeric:tabular-nums;align-items:baseline}
@@ -283,16 +289,20 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
       <div class="list" id="deben"></div>
     </div>
     <div class="mes" id="cobMes" hidden></div>
-    <div class="card costos" id="costBox" hidden>
-      <div class="ct-top"><b>Costos</b><span id="ctKg"></span></div>
-      <div class="ct-sub" id="ctCompra"></div>
-      <div class="ct-grid" id="ctGrid"></div>
-    </div>
-    <div class="card costos" id="dpBox" hidden>
-      <div class="ct-top"><b>¿Cuánto tardan en pagar?</b><span id="dpSub"></span></div>
-      <div class="ct-sub">Días entre la entrega y el cobro completo. "En el día" = pagó al entregar.</div>
-      <div class="ct-grid dp" id="dpGrid"></div>
-    </div>
+    <details class="card costos" id="costBox" hidden>
+      <summary class="ct-top"><b>Costos</b><span id="ctKg"></span></summary>
+      <div class="ct-in">
+        <div class="ct-sub" id="ctCompra"></div>
+        <div class="ct-grid" id="ctGrid"></div>
+      </div>
+    </details>
+    <details class="card costos" id="dpBox" hidden>
+      <summary class="ct-top"><b>¿Cuánto tardan en pagar?</b><span id="dpSub"></span></summary>
+      <div class="ct-in">
+        <div class="ct-sub">Días entre la entrega y el cobro completo. "En el día" = pagó al entregar.</div>
+        <div class="ct-grid dp" id="dpGrid"></div>
+      </div>
+    </details>
     <div class="bar" id="tEntr" hidden><h2>Últimos entregados</h2><button class="ghost" id="verTodos" type="button">Ver todos y resumen ›</button></div>
     <div class="list" id="entr"></div>
     <details class="card" id="deudaForm" hidden>
