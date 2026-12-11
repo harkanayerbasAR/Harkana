@@ -244,16 +244,6 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
       </button>
     </div>
     <div class="sizes" id="sizes"></div>
-    <div class="card costos" id="costBox" hidden>
-      <div class="ct-top"><b>Costos</b><span id="ctKg"></span></div>
-      <div class="ct-sub" id="ctCompra"></div>
-      <div class="ct-grid" id="ctGrid"></div>
-    </div>
-    <div class="card costos" id="dpBox" hidden>
-      <div class="ct-top"><b>¿Cuánto tardan en pagar?</b><span id="dpSub"></span></div>
-      <div class="ct-sub">Días entre la entrega y el cobro completo. "En el día" = pagó al entregar.</div>
-      <div class="ct-grid dp" id="dpGrid"></div>
-    </div>
     <div class="card prod" id="prodBox">
       <div class="prodtop">
         <div class="prodtxt">
@@ -293,8 +283,16 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
       <div class="list" id="deben"></div>
     </div>
     <div class="mes" id="cobMes" hidden></div>
-    <h2 id="tRec" hidden>Para recordarles que pidan</h2>
-    <div class="list" id="rec"></div>
+    <div class="card costos" id="costBox" hidden>
+      <div class="ct-top"><b>Costos</b><span id="ctKg"></span></div>
+      <div class="ct-sub" id="ctCompra"></div>
+      <div class="ct-grid" id="ctGrid"></div>
+    </div>
+    <div class="card costos" id="dpBox" hidden>
+      <div class="ct-top"><b>¿Cuánto tardan en pagar?</b><span id="dpSub"></span></div>
+      <div class="ct-sub">Días entre la entrega y el cobro completo. "En el día" = pagó al entregar.</div>
+      <div class="ct-grid dp" id="dpGrid"></div>
+    </div>
     <div class="bar" id="tEntr" hidden><h2>Últimos entregados</h2><button class="ghost" id="verTodos" type="button">Ver todos y resumen ›</button></div>
     <div class="list" id="entr"></div>
     <details class="card" id="deudaForm" hidden>
@@ -932,17 +930,6 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
     var cm=d.cobradoMes||{}, cmTot=(cm.efectivo||0)+(cm.transferencia||0)+(cm["sin medio"]||0);
     $("cobMes").hidden=!cmTot||!admin;
     $("cobMes").textContent="Cobrado este mes a comercios: 💵 efectivo "+plata(cm.efectivo)+" · 🏦 transferencia "+plata(cm.transferencia)+(cm["sin medio"]?" · sin medio "+plata(cm["sin medio"]):"");
-    /* --- comercios que ya deberían haber vuelto a pedir --- */
-    var R=$("rec"); R.textContent=""; var rs=d.recordar||[]; $("tRec").hidden=!rs.length;
-    rs.forEach(function(r){
-      var c=el("div","ped"); c.appendChild(el("div","ped-name",r.nombre));
-      c.appendChild(el("div","meta","Último pedido hace "+r.dias+" días"+(r.cada?" · suele pedir cada "+r.cada+" días":"")));
-      var msj="¡Hola "+r.nombre+"! ¿Cómo vienen de yerba Harkana? 🧉 Cuando quieran reponer, este es su link de pedidos (ya tiene sus datos y el botón para repetir el último pedido): "+r.link;
-      var tel=r.telefono?(r.telefono.length===10?"549"+r.telefono:r.telefono):"";
-      var w=el("a","wa",tel?"Escribirle por WhatsApp":"Elegir contacto en WhatsApp"); w.target="_blank"; w.rel="noopener";
-      w.href="https://wa.me/"+tel+"?text="+encodeURIComponent(msj);
-      c.appendChild(w); R.appendChild(c);
-    });
     var E=$("entr"); E.textContent=""; $("tEntr").hidden=!d.entregados.length;
     d.entregados.forEach(function(p){
       var c=el("div","ped done"), top=el("div","ped-top");
