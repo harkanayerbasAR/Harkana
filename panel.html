@@ -169,6 +169,7 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
 .r-firma{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:34px;font-size:.76rem;color:#54463A}
 .r-firma div{border-top:1px solid #1F1A15;padding-top:4px}
 .r-pie{margin-top:14px;padding-top:8px;border-top:1px solid #EFE4D2;font-size:.7rem;color:#54463A;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.r-parcial{background:#EEF3E6;color:#2F4A1E;font-weight:600;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:.88rem}
 .r-falta{background:#FBEBCF;color:#9A5B00;font-weight:600;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:.88rem}
 .r-bot{display:grid;grid-template-columns:1fr;gap:8px;background:#fff;border-radius:10px;padding:12px}
 .r-bot .off{opacity:.4;pointer-events:none}
@@ -451,6 +452,9 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
     B.appendChild(t);
     var tot=el("div","r-tot"); tot.appendChild(el("span",null,"TOTAL · "+num(r.kg)+" kg")); tot.appendChild(el("span","tt",plata(r.total))); B.appendChild(tot);
     var ah=el("div","r-ahorro",""); B.appendChild(ah);
+    var mq=String(r.nota||"").match(/Entrega parcial: quedan ([\d.,]+) kg/), ms=String(r.nota||"").match(/Saldo del pedido del (\d+\/\d+)/);
+    if(mq) B.appendChild(el("div","r-parcial","Entrega parcial · Queda pendiente un saldo de "+mq[1]+" kg, que se entrega con otro remito."));
+    else if(ms) B.appendChild(el("div","r-parcial","Saldo del pedido del "+ms[1]+" (entrega parcial)."));
     if(conD&&bruto>r.total) ah.textContent="Ahorro por descuento: "+plata(bruto-r.total);
     if(r.falta&&!copia) B.appendChild(el("div","r-falta","Falta el precio de algún tamaño: el total puede estar incompleto."));
     var f=el("div","r-firma"); f.appendChild(el("div",null,"Recibí conforme · Firma")); f.appendChild(el("div",null,"Aclaración")); B.appendChild(f);
@@ -480,7 +484,7 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
     ["rImprimir","rWa","rSolo","rCompartir"].forEach(function(id){$(id).classList.toggle("off",cambio);});
   }
   function mostrarRemito(d,p,mantenerDesc){
-    remitoActual=d.remito; remitoPed=p; remitoActual.unit={}; remitoActual.desc={};
+    remitoActual=d.remito; remitoPed=p; remitoActual.nota=(p&&p.nota)||""; remitoActual.unit={}; remitoActual.desc={};
     remitoActual.items.forEach(function(it){ if(!it.ajuste){ remitoActual.unit[it.k]=it.unit; remitoActual.desc[it.k]=it.desc||0; } });
     remitoActual.conDesc=remitoActual.items.some(function(it){return it.desc>0;});
     if(!mantenerDesc) conDesc=remitoActual.conDesc; $("rConDesc").checked=conDesc;
@@ -489,7 +493,7 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
     var V=$("remitoVista"); V.textContent=""; V.appendChild(armarRemito(remitoActual,null,true));
     if(mantenerDesc) recalcular();
     var lin=remitoActual.items.map(function(it){return (it.ajuste?it.nombre+": ":it.n+" × "+it.nombre+" a "+plata(it.unit)+(it.desc?" (−"+String(it.desc).replace(".",",")+"%)":"")+" = ")+plata(it.sub);});
-    var msj="🧉 *Harkana · Remito N° "+nro(remitoActual.numero)+"*\nFecha: "+remitoActual.fecha+"\n"+remitoActual.comercio+(remitoActual.localidad?" ("+remitoActual.localidad+")":"")+"\n\n"+lin.join("\n")+"\n\n*Total: "+plata(remitoActual.total)+"* ("+num(remitoActual.kg)+" kg)\nAlias para transferir: Harkana\n¡Gracias!";
+    var msj="🧉 *Harkana · Remito N° "+nro(remitoActual.numero)+"*\nFecha: "+remitoActual.fecha+"\n"+remitoActual.comercio+(remitoActual.localidad?" ("+remitoActual.localidad+")":"")+"\n\n"+lin.join("\n")+"\n\n*Total: "+plata(remitoActual.total)+"* ("+num(remitoActual.kg)+" kg)"+(function(){var m=String(remitoActual.nota||"").match(/Entrega parcial: quedan ([\d.,]+) kg/);return m?"\n_Entrega parcial: queda un saldo de "+m[1]+" kg que te llevamos aparte._":"";})()+"\nAlias para transferir: Harkana\n¡Gracias!";
     var pa=(ultimo&&ultimo.pendientes||[]).concat(ultimo&&ultimo.entregados||[]).filter(function(x){return x.id===p.id;})[0];
     $("rCmsg").textContent=pa&&pa.envio?"✓ Ya se mandó: "+pa.envio:"⚠ Todavía no se mandó al comercio";
     $("rCmsg").className="msg"+(pa&&pa.envio?" ok":"");
