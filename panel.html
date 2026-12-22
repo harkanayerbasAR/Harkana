@@ -136,6 +136,7 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
 .gana .prepj{color:#8a8578;font-weight:400;font-size:.85em;text-decoration:underline}
 .gana.gj{color:#7A6A55}
 .tiene-cb{position:relative;overflow:visible}
+.canjetag{display:inline-block;margin:6px 0 2px;background:#E7F1E1;color:#2F4A1E;border:1px solid #9CC08A;font:800 .85rem var(--body);padding:5px 10px;border-radius:14px}
 .cbtab{position:absolute;right:-40px;top:14px;writing-mode:vertical-rl;transform:rotate(180deg);background:#FFE9A8;color:#6B4200;border:1px solid #E3B341;font:700 .78rem var(--body);letter-spacing:.03em;padding:12px 5px;border-radius:14px;white-space:nowrap}
 .cbtab.duda{background:#F3EDE2;color:#7A6A55;border-color:#CDBFA8}
 @media (max-width:760px){.tiene-cb{padding-right:46px!important}.cbtab{right:8px;top:64px}}
@@ -170,6 +171,14 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
 .r-firma div{border-top:1px solid #1F1A15;padding-top:4px}
 .r-pie{margin-top:14px;padding-top:8px;border-top:1px solid #EFE4D2;font-size:.7rem;color:#54463A;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .r-parcial{background:#EEF3E6;color:#2F4A1E;font-weight:600;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:.88rem}
+.bol-it{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(31,26,21,.15);font-size:.92rem}
+.bol-it b{font-variant-numeric:tabular-nums}
+.bol-al{color:#9A5B00;font-weight:700}.bol-ur{color:#A8102B;font-weight:700}
+.bol-in{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.bol-in label{display:flex;flex-direction:column;font-size:.75rem;font-weight:700;gap:3px}
+.bol-in input{width:100%;padding:8px;border:1px solid #C9B99E;border-radius:6px;font:600 .95rem inherit;text-align:center}
+.bol-bt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sor-g{font-size:.9rem;padding:4px 0}
 .r-falta{background:#FBEBCF;color:#9A5B00;font-weight:600;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:.88rem}
 .r-bot{display:grid;grid-template-columns:1fr;gap:8px;background:#fff;border-radius:10px;padding:12px}
 .r-bot .off{opacity:.4;pointer-events:none}
@@ -303,6 +312,21 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
         <div class="ct-sub">Días entre la entrega y el cobro completo. "En el día" = pagó al entregar.</div>
         <div class="ct-grid dp" id="dpGrid"></div>
       </div>
+    </details>
+    <details class="card costos" id="bolsasBox" hidden>
+      <summary class="ct-top"><b>Bolsas vacías</b><span id="bolSub"></span></summary>
+      <div class="ct-in">
+        <div class="ct-sub" id="bolInfo">Se descuenta una bolsa por cada paquete pedido. El aviso tiene en cuenta lo que tarda el proveedor.</div>
+        <div id="bolLista"></div>
+        <div class="ct-sub" style="margin-top:10px"><b>Cargar bolsas</b> (cantidad de bolsas, no de paquetes)</div>
+        <div class="bol-in"><label>¼<input id="b250" type="text" inputmode="numeric"></label><label>½<input id="b500" type="text" inputmode="numeric"></label><label>1 kg<input id="b1" type="text" inputmode="numeric"></label><label>3 kg<input id="b3" type="text" inputmode="numeric"></label></div>
+        <div class="bol-bt"><button class="ghost" type="button" id="bCompra">Llegaron bolsas (sumar)</button><button class="ghost" type="button" id="bConteo">Conté las bolsas (reemplaza)</button></div>
+        <div class="ct-sub" id="bolMsg"></div>
+      </div>
+    </details>
+    <details class="card costos" id="sorteoBox" hidden>
+      <summary class="ct-top"><b>Sorteo · un año de yerba</b><span id="sorSub"></span></summary>
+      <div class="ct-in"><div id="sorIn"></div><div class="bol-bt"><button class="ghost" type="button" id="sorMes">Sortear 1 kg del mes</button><button class="ghost" type="button" id="sorGan">Gran sorteo final</button></div><div id="sorRes" class="ct-sub"></div></div>
     </details>
     <div class="bar" id="tEntr" hidden><h2>Últimos entregados</h2><button class="ghost" id="verTodos" type="button">Ver todos y resumen ›</button></div>
     <div class="list" id="entr"></div>
@@ -505,6 +529,8 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
   /* Comercios con pago a 7 días: se aclara en el pie del remito. */
   var PAGO_7=["super mari","minisuper mari","bluestore","blue store"];
   function pago7(nombre){ var n=String(nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "); return PAGO_7.some(function(k){return n.indexOf(k)>=0;}); }
+  /* Canjes y regalos: se reconocen si el nombre o la nota dicen canje, "no se cobra", "sin cargo" o regalo. */
+  function esCanje(p){ return /canje|no se cobr|sin cargo|regalo|sorteo|premio/i.test((p.comercio||"")+" "+(p.nota||"")); }
   function codBarras(nombre){
     var n=String(nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
     if(COD_SI.some(function(k){return n.indexOf(k)>=0;})) return "si";
@@ -760,6 +786,7 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
     PRES.forEach(function(x){var b=el("div","size");b.appendChild(el("b",null,String(d.totales[x[0]])));b.appendChild(el("span",null,"de "+x[1]));S.appendChild(b);});
     if(d.rol) rol=d.rol;
     var admin=rol==="admin";
+    if(admin&&window.hkExtra) window.hkExtra();
     $("stockForm").hidden=!admin; $("deudaForm").hidden=false;
     var DL=$("dLista"); DL.textContent=""; var vistos={};
     (d.comercios||[]).map(function(x){return x.nombre;}).concat((d.entregados||[]).map(function(x){return x.comercio;})).forEach(function(n){ if(vistos[n]) return; vistos[n]=1; var o=document.createElement("option"); o.value=n; DL.appendChild(o); }); $("ajForm").hidden=!admin;
@@ -831,7 +858,7 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
       var tk=lista.reduce(function(t,p){return t+p.kg;},0), tot={};
       PRES.forEach(function(x){tot[x[0]]=lista.reduce(function(t,p){return t+(p[x[0]]||0);},0);});
       var txt="🧉 Reparto Harkana"+(filtroLoc?" · "+filtroLoc:"")+"\n"+lista.length+" pedido"+(lista.length>1?"s":"")+" · "+num(tk)+" kg\nPreparar: "+PRES.filter(function(x){return tot[x[0]]>0;}).map(function(x){return tot[x[0]]+" × "+x[1];}).join(" · ")+"\n";
-      lista.forEach(function(p){ var _cb=codBarras(p.comercio); txt+="\n• "+p.comercio+(filtroLoc?"":" ("+locDe(p)+")")+": "+detalle(p)+(_cb==="si"?" · 🏷️ cód. barras":_cb==="duda"?" · 🏷️ cód. barras (en duda)":"")+(p.telefono?" · tel "+p.telefono:"")+(p.nota?" · "+p.nota:""); });
+      lista.forEach(function(p){ var _cb=codBarras(p.comercio); txt+="\n• "+p.comercio+(filtroLoc?"":" ("+locDe(p)+")")+": "+detalle(p)+(esCanje(p)?" · 🎁 CANJE, no cobrar":"")+(_cb==="si"?" · 🏷️ cód. barras":_cb==="duda"?" · 🏷️ cód. barras (en duda)":"")+(p.telefono?" · tel "+p.telefono:"")+(p.nota?" · "+p.nota:""); });
       Rp.href="https://wa.me/?text="+encodeURIComponent(txt);
       Rp.textContent="📋 Pasar lista de reparto por WhatsApp"+(filtroLoc?" ("+filtroLoc+")":"");
     }
@@ -841,6 +868,7 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
       top.appendChild(el("div","ped-name",p.comercio)); top.appendChild(el("div","ped-kg",num(p.kg)+" kg")); c.appendChild(top);
       var cb=codBarras(p.comercio), dr=el("div","ped-det"); dr.appendChild(el("div",null,detalle(p)));
       if(cb){ c.classList.add("tiene-cb"); c.appendChild(el("span","cbtab"+(cb==="duda"?" duda":""),cb==="duda"?"⚠️ Código de barras ¿?":"⚠️ Código de barras")); }
+      if(esCanje(p)) c.appendChild(el("div","canjetag","🎁 Canje · NO se cobra"));
       c.appendChild(dr);
       c.appendChild(lineaPlata(p));
       var mt=el("div","meta","Pidió el "+p.fecha+(p.localidad?" · "+p.localidad:""));
@@ -1055,6 +1083,60 @@ button.prodnum[aria-expanded="true"]::after{content:" ˄"}
   $("refrescar").onclick=function(){$("act").textContent="Actualizando…";cargar();};
   $("salir").onclick=function(){salir("");};
   if(clave&&API.indexOf("http")===0) iniciar();
+})();
+</script>
+
+<script>
+/* EXTRA: bolsas vacías y sorteo (proyecto de Apps Script aparte). */
+(function(){
+  var API2="https://script.google.com/macros/s/AKfycbxiLScaVnFeP9NlgCtJ-QkQgZAuJieO-mgpN3ZNYHE6s-1Ib6GDNrZr-VPmmEPxYso9hw/exec", ult=0;
+  function $(i){return document.getElementById(i);}
+  function cl(){try{return localStorage.getItem("hk_clave")||"";}catch(e){return "";}}
+  function post(o){o.clave=cl();return fetch(API2,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json();});}
+  function n(v){return Number(v||0).toLocaleString("es-AR");}
+  function bolsas(d){
+    if(!d||!d.ok) return; $("bolsasBox").hidden=false; var L=$("bolLista"); L.textContent="";
+    if(d.sinConteo){ $("bolSub").textContent="Falta el primer conteo"; L.innerHTML='<div class="ct-sub bol-al">Contá las bolsas que tenés y cargalas con "Conté las bolsas".</div>'; return; }
+    var peor=null;
+    d.items.forEach(function(it){
+      var r=document.createElement("div"); r.className="bol-it";
+      var t=it.nombre+": <b>"+n(it.quedan)+"</b> bolsas";
+      var a=it.dias==null?"sin ventas":"alcanzan ~"+it.dias+" días ("+n(it.porMes)+"/mes)";
+      var cls="", av="";
+      if(it.pedirEn!=null&&it.pedirEn<=0){cls="bol-ur";av=" · PEDÍ YA (tardan "+it.entrega+" días)";}
+      else if(it.pedirEn!=null&&it.pedirEn<=15){cls="bol-al";av=" · pedir antes del "+it.pedirFecha;}
+      if(cls&&(!peor||it.pedirEn<peor.pedirEn)) peor=it;
+      r.innerHTML="<span>"+t+"</span><span class='"+cls+"'>"+a+av+"</span>"; L.appendChild(r);
+    });
+    $("bolSub").textContent=peor?(peor.pedirEn<=0?"Pedí bolsas de "+peor.nombre+" ya":"Pedir "+peor.nombre+" antes del "+peor.pedirFecha):"Todo bien · conteo "+d.conteo;
+    $("bolSub").className=peor?(peor.pedirEn<=0?"bol-ur":"bol-al"):"";
+    if(peor) $("bolsasBox").open=true;
+  }
+  function sorteo(d){
+    if(!d||!d.ok) return; $("sorteoBox").hidden=false;
+    $("sorSub").textContent=n(d.personas)+" personas · "+n(d.cargas)+" códigos";
+    var h="<div class='sor-g'>Compraron más de una vez: <b>"+d.repiten+"</b> ("+d.pctRepiten+"%)"+(d.diasEntreCompras!=null?" · cada <b>"+d.diasEntreCompras+" días</b> en promedio":"")+"</div>";
+    function lista(t,a){ if(!a||!a.length) return ""; return "<div class='sor-g'><b>"+t+":</b> "+a.map(function(x){return x[0]+" "+x[1];}).join(" · ")+"</div>"; }
+    h+=lista("Dónde compraron",d.comercios)+lista("Tamaño",d.presentaciones)+lista("Localidades",d.localidades);
+    $("sorIn").innerHTML=h;
+  }
+  function mov(tipo){
+    var o={accion:"bolsasMov",tipo:tipo,q250:$("b250").value,q500:$("b500").value,q1:$("b1").value,q3:$("b3").value};
+    if(tipo==="conteo"&&!confirm("¿Reemplazar el stock de bolsas por estas cantidades? (lo que dejes vacío queda en 0)")) return;
+    $("bolMsg").textContent="Guardando…";
+    post(o).then(function(d){ if(!d||!d.ok) throw 0; ["b250","b500","b1","b3"].forEach(function(i){$(i).value="";}); $("bolMsg").textContent="Guardado."; bolsas(d); }).catch(function(){ $("bolMsg").textContent="No se pudo guardar."; });
+  }
+  $("bCompra").onclick=function(){mov("compra");}; $("bConteo").onclick=function(){mov("conteo");};
+  $("sorMes").onclick=function(){ sortear(true); }; $("sorGan").onclick=function(){ sortear(false); };
+  function sortear(mes){
+    if(!confirm(mes?"¿Sortear el 1 kg entre los códigos de este mes?":"¿Hacer el GRAN SORTEO final con todos los códigos?")) return; $("sorRes").textContent="Sorteando…";
+    post({accion:"ganador",mes:mes}).then(function(d){ if(!d||!d.ok) throw 0; $("sorRes").innerHTML="🎉 <b>"+d.nombre+"</b> ("+d.localidad+") · cel "+d.celular+" · código "+d.codigo+" · tenía "+d.chances+" de "+d.total+" chances"; }).catch(function(){ $("sorRes").textContent="No se pudo sortear."; });
+  }
+  window.hkExtra=function(){
+    if(API2.indexOf("PEGAR")===0||Date.now()-ult<60000) return; ult=Date.now();
+    post({accion:"bolsas"}).then(bolsas).catch(function(){});
+    post({accion:"sorteo"}).then(sorteo).catch(function(){});
+  };
 })();
 </script>
 </body>
